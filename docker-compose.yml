@@ -1,0 +1,86 @@
+# T8-C erasure verification lab
+name: erasurelab
+
+x-pg-image: &pg_image postgres:16.4-bookworm
+
+services:
+  pg-primary:
+    image: *pg_image
+    environment:
+      POSTGRES_USER: shop_owner
+      POSTGRES_PASSWORD: lab-only-not-secret
+      POSTGRES_DB: shop
+    # the archive volume is created root-owned; hand it to postgres before start-up
+    entrypoint: ["bash", "-c", "chown postgres:postgres /wal_archive && chmod 700 /wal_archive && exec docker-entrypoint.sh \"$@\"", "--"]
+    command:
+      - postgres
+      - -c
+      - wal_level=replica
+      - -c
+      - archive_mode=on
+      - -c
+      - archive_command=test ! -f /wal_archive/%f && cp %p /wal_archive/%f
+      - -c
+      - archive_timeout=60
+      - -c
+      - hba_file=/etc/postgresql/pg_hba.conf
+    volumes:
+      - pg_primary_data:/var/lib/postgresql/data
+      - wal_archive:/wal_archive
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+      - ./db/pg_hba.conf:/etc/postgresql/pg_hba.conf:ro
+    ports: ["127.0.0.1:55432:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shop_owner -d shop"]
+      interval: 2s
+      timeout: 3s
+      retries: 60
+
+  pg-replica:
+    image: *pg_image
+    depends_on:
+      pg-primary: { condition: service_healthy }
+    environment:
+      PGPASSWORD: lab-only-replication
+    entrypoint: ["/bin/bash", "/replica-entrypoint.sh"]
+    volumes:
+      - pg_replica_data:/var/lib/postgresql/data
+      - ./db/replica-entrypoint.sh:/replica-entrypoint.sh:ro
+    ports: ["127.0.0.1:55433:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shop_owner -d shop"]
+      interval: 2s
+      timeout: 3s
+      retries: 90
+
+  redis:
+    image: redis:7.4.1-bookworm
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  backup:
+    # pg_dump | gzip every BACKUP_INTERVAL seconds, newest BACKUP_RETAIN kept
+    image: *pg_image
+    depends_on:
+      pg-primary: { condition: service_healthy }
+    environment:
+      PGPASSWORD: lab-only-not-secret
+      BACKUP_INTERVAL: ${BACKUP_INTERVAL:-60}
+      BACKUP_RETAIN: ${BACKUP_RETAIN:-4}
+    entrypoint: ["/bin/bash", "/backup-loop.sh"]
+    volumes:
+      - backups:/backups
+      - ./db/backup-loop.sh:/backup-loop.sh:ro
+
+volumes:
+  pg_primary_data:
+  pg_replica_data:
+  wal_archive:
+  redis_data:
+  backups:
