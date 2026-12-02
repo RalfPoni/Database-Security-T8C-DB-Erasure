@@ -64,6 +64,27 @@ services:
       timeout: 3s
       retries: 30
 
+  app:
+    build: ./app
+    image: erasurelab-app:1.0
+    depends_on:
+      pg-primary: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    environment:
+      DATABASE_URL: postgresql://shop_owner:lab-only-not-secret@pg-primary:5432/shop
+      REDIS_URL: redis://redis:6379/0
+      ERASURE_MODE: ${ERASURE_MODE:-naive}
+      LOG_PII: ${LOG_PII:-1}
+      CACHE_TTL: ${CACHE_TTL:-3600}
+    volumes:
+      - app_logs:/var/log/app
+    ports: ["127.0.0.1:58000:8000"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 2s
+      timeout: 3s
+      retries: 60
+
   backup:
     # pg_dump | gzip every BACKUP_INTERVAL seconds, newest BACKUP_RETAIN kept
     image: *pg_image
@@ -83,4 +104,5 @@ volumes:
   pg_replica_data:
   wal_archive:
   redis_data:
+  app_logs:
   backups:
