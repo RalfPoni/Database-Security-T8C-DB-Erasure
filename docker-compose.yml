@@ -99,6 +99,23 @@ services:
       - backups:/backups
       - ./db/backup-loop.sh:/backup-loop.sh:ro
 
+  scanner:
+    # the erasure verifier; mounts every storage location read-only
+    build: ./scanner
+    image: erasurelab-scanner:1.0
+    profiles: ["tools"]
+    environment:
+      PRIMARY_DSN: postgresql://shop_owner:lab-only-not-secret@pg-primary:5432/shop
+      REPLICA_DSN: postgresql://shop_owner:lab-only-not-secret@pg-replica:5432/shop
+      REDIS_URL: redis://redis:6379/0
+    volumes:
+      - pg_primary_data:/scan/primary:ro
+      - wal_archive:/scan/wal_archive:ro
+      - redis_data:/scan/redis:ro
+      - app_logs:/scan/app_logs:ro
+      - backups:/scan/backups:ro
+      - ./results:/results
+
 volumes:
   pg_primary_data:
   pg_replica_data:
