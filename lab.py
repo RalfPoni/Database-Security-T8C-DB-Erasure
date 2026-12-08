@@ -1,9 +1,11 @@
 """Entry point.
 
-  python lab.py all            experiments + verifier check + analysis + Grafana
+  python lab.py all            experiments + verifier check + analysis
   python lab.py experiments    3 conditions x 3 repetitions (RQ1, RQ2)
+  python lab.py eval           verifiers on planted copies with known ground truth (RQ3)
+  python lab.py analyze        tables and figures in results/
   python lab.py smoke          quick end-to-end test at small scale
-  python lab.py down           stop the stack and delete its volumes
+  python lab.py down           stop everything and delete the volumes
 """
 import argparse
 import time
@@ -29,6 +31,16 @@ def experiments(a):
     stack.down()
 
 
+def evaluate(a):
+    from lab import verifier_eval
+    for rep in range(1, a.reps + 1):
+        if (stack.RESULTS / "eval" / f"rep{rep}" / "scans" / "eval.json").exists() and not a.force:
+            log(f"skip eval rep{rep} (done)")
+            continue
+        verifier_eval.run(rep, BASE_SEED + 1000 + rep, stack.RESULTS / "eval", log=log)
+    stack.down()
+
+
 def smoke(a):
     from lab import experiment
     for c in CONDITIONS:
@@ -38,7 +50,17 @@ def smoke(a):
     log("smoke OK -> results/smoke")
 
 
-COMMANDS = {"experiments": experiments, "smoke": smoke, "down": lambda a: stack.down()}
+def analyze(a):
+    from lab import analyze
+    analyze.main()
+
+
+def down(a):
+    stack.down()
+
+
+COMMANDS = {"experiments": experiments, "eval": evaluate, "analyze": analyze,
+            "smoke": smoke, "down": down}
 
 
 def main():
@@ -47,7 +69,7 @@ def main():
     ap.add_argument("--reps", type=int, default=3)
     ap.add_argument("--force", action="store_true")
     a = ap.parse_args()
-    for name in (["experiments"] if a.cmd == "all" else [a.cmd]):
+    for name in (["experiments", "eval", "analyze"] if a.cmd == "all" else [a.cmd]):
         COMMANDS[name](a)
 
 
