@@ -186,7 +186,7 @@ def fig_residuals(share):
               vmin=0, vmax=100, aspect="auto")
     for (i, j), v in np.ndenumerate(data):
         ax.text(j, i, f"{v:.0f}", ha="center", va="center", fontsize=7.5, color="white" if v > 55 else INK)
-    ax.set_xticks(range(len(share.columns)), share.columns, fontsize=7.5)
+    ax.set_xticks(range(len(share.columns)), [c.replace(" ", "\n") for c in share.columns], fontsize=7.5)
     ax.set_yticks(range(len(share)), share.index, fontsize=7.5)
     ax.tick_params(length=0)
     for s in ax.spines.values():
@@ -196,11 +196,13 @@ def fig_residuals(share):
 
 
 def fig_persistence(ts):
-    fig, axes = plt.subplots(2, 4, figsize=(7.2, 3.4), sharex=True, sharey=True)
+    fig, axes = plt.subplots(2, 4, figsize=(7.2, 3.6), sharex=True, sharey=True)
     for ax, (loc, name) in zip(axes.flat, LOCATIONS.items()):
         for k, c in enumerate(CONDITIONS):
             d = ts[(ts.condition == c) & (ts.location == loc)].sort_values("offset")
-            ax.plot(d.offset, d["mean"], color=COLORS[k], lw=2, marker="o", ms=4, label=CONDITIONS[c]["label"])
+            # wider lines underneath, so conditions with identical values stay visible
+            ax.plot(d.offset, d["mean"], color=COLORS[k], lw=[4.5, 2.5, 1.2][k], marker="os^"[k], ms=[7, 5, 3.5][k],
+                    label=CONDITIONS[c]["label"], zorder=k + 2)
         ax.set_title(name, fontsize=8.5, color=INK)
         ax.set_ylim(-5, 105)
         ax.set_xticks([0, 90, 180, 300])
@@ -209,22 +211,33 @@ def fig_persistence(ts):
         ax.set_ylabel("% of erased subjects", fontsize=8)
     for ax in axes[1]:
         ax.set_xlabel("seconds after erasure", fontsize=8)
-    axes[0, 0].legend(fontsize=7, frameon=False, loc="center left")
-    fig.tight_layout()
+    handles, labels = axes[0, 0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="upper center", ncol=3, fontsize=8, frameon=False)
+    fig.tight_layout(rect=(0, 0, 1, 0.93))
     return fig
 
 
+ENCODING_LABEL = {("app_logs", "plain"): "Log line, plain", ("app_logs", "url"): "Log line, URL-encoded",
+                  ("backups", "gzip"): "Backup, gzip", ("postgres", "base64_json"): "DB row, base64 in JSON",
+                  ("postgres", "deleted_row"): "DB row, deleted", ("postgres", "plain"): "DB row, plain",
+                  ("redis", "plain"): "Redis value, plain"}
+
+
 def fig_recall(by_enc):
-    labels = [f"{f}\n{e}" for f, e in zip(by_enc.family, by_enc.encoding)]
-    x = np.arange(len(labels))
-    fig, ax = plt.subplots(figsize=(3.5, 2.4))
-    for k, v in enumerate(["V1", "V2", "V3"]):
-        ax.bar(x + (k - 1) * 0.27, by_enc[v], width=0.25, color=COLORS[k], label=v)
-    ax.set_xticks(x, labels, fontsize=6.5)
-    ax.set_ylabel("recall (%)", fontsize=8)
-    ax.set_ylim(0, 105)
-    ax.legend(fontsize=7, frameon=False, ncol=3, loc="upper center", bbox_to_anchor=(0.5, 1.15))
+    """V2 vs V3 recall per planted encoding (V1 is 0 everywhere, stated in the caption)."""
+    d = by_enc.assign(label=[ENCODING_LABEL.get((f, e), f"{f}, {e}") for f, e in zip(by_enc.family, by_enc.encoding)])
+    d = d.sort_values("V2", kind="stable")
+    y = np.arange(len(d))
+    fig, ax = plt.subplots(figsize=(3.5, 2.6))
+    for k, v in enumerate(["V2", "V3"]):
+        ax.barh(y + (0.2 if k == 0 else -0.2), d[v], height=0.36, color=COLORS[k], label=f"{v} ({'logical' if v == 'V2' else 'full'})")
+    ax.set_yticks(y, d.label, fontsize=7.5)
+    ax.set_xlabel("planted copies found (%)", fontsize=8)
+    ax.set_xlim(0, 100)
+    ax.legend(fontsize=7, frameon=False, ncol=2, loc="lower center", bbox_to_anchor=(0.4, 1.0))
     _style(ax)
+    ax.grid(axis="y", visible=False)
+    ax.grid(axis="x", color=GRID, linewidth=0.6)
     fig.tight_layout()
     return fig
 
