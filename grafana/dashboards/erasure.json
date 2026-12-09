@@ -1,0 +1,415 @@
+{
+ "uid": "t8c-erasure",
+ "title": "T8-C Erasure Verification",
+ "schemaVersion": 39,
+ "version": 1,
+ "editable": true,
+ "time": {
+  "from": "now-1h",
+  "to": "now"
+ },
+ "panels": [
+  {
+   "id": 1,
+   "type": "table",
+   "title": "RQ1: erased subjects (%) still found per location, right after erasure",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "results"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 0,
+    "w": 14,
+    "h": 10
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "results"
+     },
+     "editorMode": "code",
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "SELECT * FROM rq1_residual_share",
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "cellOptions": {
+       "type": "color-background"
+      },
+      "align": "center"
+     },
+     "color": {
+      "mode": "continuous-blues"
+     },
+     "min": 0,
+     "max": 100,
+     "unit": "percent"
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "location"
+      },
+      "properties": [
+       {
+        "id": "custom.cellOptions",
+        "value": {
+         "type": "auto"
+        }
+       },
+       {
+        "id": "unit",
+        "value": "string"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 2,
+   "type": "barchart",
+   "title": "RQ1: mean number of locations still holding an erased subject",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "results"
+   },
+   "gridPos": {
+    "x": 14,
+    "y": 0,
+    "w": 10,
+    "h": 10
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "results"
+     },
+     "editorMode": "code",
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "SELECT condition, mean_locations FROM rq1_per_subject",
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "min": 0,
+     "max": 8,
+     "decimals": 1,
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "#257de0"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "xField": "condition",
+    "showValue": "always",
+    "legend": {
+     "showLegend": false
+    }
+   }
+  },
+  {
+   "id": 3,
+   "type": "barchart",
+   "title": "RQ2: erased subjects (%) still found in $location, by seconds after erasure",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "results"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 10,
+    "w": 24,
+    "h": 9
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "results"
+     },
+     "editorMode": "code",
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "SELECT \"offset\"::int::text AS seconds, max(mean) FILTER (WHERE condition_label='Naive delete') AS \"Naive delete\", max(mean) FILTER (WHERE condition_label='Complete erasure') AS \"Complete erasure\", max(mean) FILTER (WHERE condition_label='Hardened') AS \"Hardened\" FROM rq2_timeseries WHERE location_label = '$location' GROUP BY \"offset\" ORDER BY \"offset\"",
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percent",
+     "min": 0,
+     "max": 100
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Naive delete"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#257de0"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Complete erasure"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#f47230"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Hardened"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#00b894"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "seconds"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "suffix: s"
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "xField": "seconds",
+    "legend": {
+     "showLegend": true,
+     "placement": "bottom"
+    }
+   }
+  },
+  {
+   "id": 4,
+   "type": "barchart",
+   "title": "RQ3: recall on planted copies",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "results"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 19,
+    "w": 8,
+    "h": 11
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "results"
+     },
+     "editorMode": "code",
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "SELECT verifier, recall*100 AS recall FROM rq3_verifiers",
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percent",
+     "min": 0,
+     "max": 100,
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "#257de0"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "xField": "verifier",
+    "showValue": "always",
+    "legend": {
+     "showLegend": false
+    },
+    "orientation": "vertical"
+   }
+  },
+  {
+   "id": 5,
+   "type": "barchart",
+   "title": "RQ3: recall by storage and encoding",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "results"
+   },
+   "gridPos": {
+    "x": 8,
+    "y": 19,
+    "w": 16,
+    "h": 11
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "results"
+     },
+     "editorMode": "code",
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "SELECT family || ' / ' || encoding AS encoding, \"V1\", \"V2\", \"V3\" FROM rq3_by_encoding ORDER BY 1",
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percent",
+     "min": 0,
+     "max": 100
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "V1"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#257de0"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "V2"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#f47230"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "V3"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#00b894"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "xField": "encoding",
+    "legend": {
+     "showLegend": true,
+     "placement": "bottom"
+    },
+    "orientation": "horizontal"
+   }
+  },
+  {
+   "id": 6,
+   "type": "table",
+   "title": "RQ3: verifiers on real erasures (false assurance = says erased while copies remain)",
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "results"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 30,
+    "w": 24,
+    "h": 5
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "results"
+     },
+     "editorMode": "code",
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "SELECT condition AS \"Strategy\", n AS \"Erased customers\", v3_residual_pct AS \"V3 finds copies (%)\", v1_false_assurance_pct AS \"V1 says erased (%)\", v2_false_assurance_pct AS \"V2 says erased (%)\" FROM rq3_false_assurance",
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   }
+  }
+ ],
+ "templating": {
+  "list": [
+   {
+    "name": "location",
+    "label": "Location",
+    "type": "query",
+    "datasource": {
+     "type": "grafana-postgresql-datasource",
+     "uid": "results"
+    },
+    "refresh": 1,
+    "query": "SELECT DISTINCT location_label FROM rq2_timeseries ORDER BY 1",
+    "definition": "SELECT DISTINCT location_label FROM rq2_timeseries ORDER BY 1",
+    "current": {
+     "text": "Backups",
+     "value": "Backups"
+    }
+   }
+  ]
+ }
+}

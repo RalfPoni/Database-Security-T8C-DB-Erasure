@@ -1,9 +1,10 @@
 """Entry point.
 
-  python lab.py all            experiments + verifier check + analysis
+  python lab.py all            experiments + verifier check + analysis + Grafana
   python lab.py experiments    3 conditions x 3 repetitions (RQ1, RQ2)
   python lab.py eval           verifiers on planted copies with known ground truth (RQ3)
   python lab.py analyze        tables and figures in results/
+  python lab.py grafana        load results into Grafana (http://localhost:3000)
   python lab.py smoke          quick end-to-end test at small scale
   python lab.py down           stop everything and delete the volumes
 """
@@ -55,11 +56,17 @@ def analyze(a):
     analyze.main()
 
 
+def grafana(a):
+    from lab import grafana_load
+    grafana_load.main()
+
+
 def down(a):
     stack.down()
+    stack.compose("--profile", "viz", "down", "-v", check=False)
 
 
-COMMANDS = {"experiments": experiments, "eval": evaluate, "analyze": analyze,
+COMMANDS = {"experiments": experiments, "eval": evaluate, "analyze": analyze, "grafana": grafana,
             "smoke": smoke, "down": down}
 
 
@@ -69,7 +76,7 @@ def main():
     ap.add_argument("--reps", type=int, default=3)
     ap.add_argument("--force", action="store_true")
     a = ap.parse_args()
-    for name in (["experiments", "eval", "analyze"] if a.cmd == "all" else [a.cmd]):
+    for name in (["experiments", "eval", "analyze", "grafana"] if a.cmd == "all" else [a.cmd]):
         COMMANDS[name](a)
 
 
