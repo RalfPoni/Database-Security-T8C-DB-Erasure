@@ -1,0 +1,4 @@
+condition,n,mean_locations,sd,fully_erased_pct,ci_low,ci_high
+Naive delete,180,8.0,0.0,0.0,0.0,2.09
+Complete erasure,180,5.0,0.0,0.0,0.0,2.09
+Hardened,180,2.0,0.0,0.0,0.0,2.09

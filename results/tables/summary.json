@@ -1,0 +1,61 @@
+{
+ "runs": 9,
+ "kruskal": {
+  "H": 539.0,
+  "p": 9.070623213584873e-118
+ },
+ "mcnemar_v3_vs_v2": {
+  "v3_only": 93,
+  "v2_only": 0,
+  "p": 2.0194839173657902e-28
+ },
+ "scan_seconds_mean": 8.63512962962963,
+ "erasure_ms_median": {
+  "Naive delete": 4.3038004999971236,
+  "Complete erasure": 7.446650000019872,
+  "Hardened": 8.781401000078404
+ },
+ "finalizer_s": [
+  0.1442681610001273,
+  0.15777872699982254,
+  0.19299950200002058
+ ],
+ "traffic": [
+  {
+   "requests": 2289,
+   "errors": 0
+  },
+  {
+   "requests": 2283,
+   "errors": 0
+  },
+  {
+   "requests": 2333,
+   "errors": 0
+  },
+  {
+   "requests": 2286,
+   "errors": 0
+  },
+  {
+   "requests": 2305,
+   "errors": 0
+  },
+  {
+   "requests": 2293,
+   "errors": 0
+  },
+  {
+   "requests": 2285,
+   "errors": 0
+  },
+  {
+   "requests": 2276,
+   "errors": 0
+  },
+  {
+   "requests": 2287,
+   "errors": 0
+  }
+ ]
+}

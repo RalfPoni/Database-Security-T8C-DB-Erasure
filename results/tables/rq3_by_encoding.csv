@@ -1,0 +1,8 @@
+family,encoding,V1,V2,V3
+app_logs,plain,0.0,100.0,100.0
+app_logs,url,0.0,0.0,100.0
+backups,gzip,0.0,0.0,100.0
+postgres,base64_json,0.0,0.0,100.0
+postgres,deleted_row,0.0,0.0,100.0
+postgres,plain,0.0,100.0,100.0
+redis,plain,0.0,100.0,100.0

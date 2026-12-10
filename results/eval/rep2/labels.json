@@ -1,0 +1,362 @@
+[
+ {
+  "subject": 88,
+  "family": "postgres",
+  "encoding": "base64_json",
+  "ident": "email"
+ },
+ {
+  "subject": 40,
+  "family": "redis",
+  "encoding": "plain",
+  "ident": "iban"
+ },
+ {
+  "subject": 17,
+  "family": "redis",
+  "encoding": "plain",
+  "ident": "email"
+ },
+ {
+  "subject": 9,
+  "family": "redis",
+  "encoding": "plain",
+  "ident": "email"
+ },
+ {
+  "subject": 34,
+  "family": "backups",
+  "encoding": "gzip",
+  "ident": "email"
+ },
+ {
+  "subject": 76,
+  "family": "app_logs",
+  "encoding": "url",
+  "ident": "email"
+ },
+ {
+  "subject": 31,
+  "family": "backups",
+  "encoding": "gzip",
+  "ident": "email"
+ },
+ {
+  "subject": 3,
+  "family": "backups",
+  "encoding": "gzip",
+  "ident": "iban"
+ },
+ {
+  "subject": 71,
+  "family": "redis",
+  "encoding": "plain",
+  "ident": "email"
+ },
+ {
+  "subject": 50,
+  "family": "postgres",
+  "encoding": "base64_json",
+  "ident": "phone"
+ },
+ {
+  "subject": 39,
+  "family": "backups",
+  "encoding": "gzip",
+  "ident": "phone"
+ },
+ {
+  "subject": 14,
+  "family": "postgres",
+  "encoding": "base64_json",
+  "ident": "email"
+ },
+ {
+  "subject": 1,
+  "family": "app_logs",
+  "encoding": "plain",
+  "ident": "email"
+ },
+ {
+  "subject": 20,
+  "family": "redis",
+  "encoding": "plain",
+  "ident": "email"
+ },
+ {
+  "subject": 53,
+  "family": "backups",
+  "encoding": "gzip",
+  "ident": "phone"
+ },
+ {
+  "subject": 42,
+  "family": "redis",
+  "encoding": "plain",
+  "ident": "phone"
+ },
+ {
+  "subject": 12,
+  "family": "postgres",
+  "encoding": "base64_json",
+  "ident": "phone"
+ },
+ {
+  "subject": 78,
+  "family": "postgres",
+  "encoding": "plain",
+  "ident": "phone"
+ },
+ {
+  "subject": 54,
+  "family": "redis",
+  "encoding": "plain",
+  "ident": "iban"
+ },
+ {
+  "subject": 59,
+  "family": "app_logs",
+  "encoding": "url",
+  "ident": "email"
+ },
+ {
+  "subject": 41,
+  "family": "app_logs",
+  "encoding": "plain",
+  "ident": "phone"
+ },
+ {
+  "subject": 23,
+  "family": "redis",
+  "encoding": "plain",
+  "ident": "email"
+ },
+ {
+  "subject": 33,
+  "family": "backups",
+  "encoding": "gzip",
+  "ident": "phone"
+ },
+ {
+  "subject": 56,
+  "family": "postgres",
+  "encoding": "plain",
+  "ident": "iban"
+ },
+ {
+  "subject": 99,
+  "family": "redis",
+  "encoding": "plain",
+  "ident": "email"
+ },
+ {
+  "subject": 38,
+  "family": "app_logs",
+  "encoding": "plain",
+  "ident": "phone"
+ },
+ {
+  "subject": 62,
+  "family": "redis",
+  "encoding": "plain",
+  "ident": "phone"
+ },
+ {
+  "subject": 15,
+  "family": "postgres",
+  "encoding": "base64_json",
+  "ident": "iban"
+ },
+ {
+  "subject": 30,
+  "family": "app_logs",
+  "encoding": "plain",
+  "ident": "iban"
+ },
+ {
+  "subject": 2,
+  "family": "app_logs",
+  "encoding": "url",
+  "ident": "email"
+ },
+ {
+  "subject": 69,
+  "family": "app_logs",
+  "encoding": "url",
+  "ident": "email"
+ },
+ {
+  "subject": 65,
+  "family": "backups",
+  "encoding": "gzip",
+  "ident": "email"
+ },
+ {
+  "subject": 11,
+  "family": "app_logs",
+  "encoding": "plain",
+  "ident": "email"
+ },
+ {
+  "subject": 18,
+  "family": "postgres",
+  "encoding": "deleted_row",
+  "ident": "phone"
+ },
+ {
+  "subject": 61,
+  "family": "app_logs",
+  "encoding": "url",
+  "ident": "email"
+ },
+ {
+  "subject": 98,
+  "family": "postgres",
+  "encoding": "base64_json",
+  "ident": "email"
+ },
+ {
+  "subject": 19,
+  "family": "postgres",
+  "encoding": "base64_json",
+  "ident": "iban"
+ },
+ {
+  "subject": 95,
+  "family": "redis",
+  "encoding": "plain",
+  "ident": "email"
+ },
+ {
+  "subject": 35,
+  "family": "app_logs",
+  "encoding": "plain",
+  "ident": "iban"
+ },
+ {
+  "subject": 55,
+  "family": "postgres",
+  "encoding": "plain",
+  "ident": "phone"
+ },
+ {
+  "subject": 97,
+  "family": "postgres",
+  "encoding": "base64_json",
+  "ident": "email"
+ },
+ {
+  "subject": 0,
+  "family": "app_logs",
+  "encoding": "url",
+  "ident": "email"
+ },
+ {
+  "subject": 83,
+  "family": "backups",
+  "encoding": "gzip",
+  "ident": "phone"
+ },
+ {
+  "subject": 29,
+  "family": "postgres",
+  "encoding": "base64_json",
+  "ident": "email"
+ },
+ {
+  "subject": 72,
+  "family": "app_logs",
+  "encoding": "url",
+  "ident": "email"
+ },
+ {
+  "subject": 21,
+  "family": "redis",
+  "encoding": "plain",
+  "ident": "phone"
+ },
+ {
+  "subject": 37,
+  "family": "postgres",
+  "encoding": "base64_json",
+  "ident": "phone"
+ },
+ {
+  "subject": 60,
+  "family": "postgres",
+  "encoding": "plain",
+  "ident": "phone"
+ },
+ {
+  "subject": 45,
+  "family": "postgres",
+  "encoding": "deleted_row",
+  "ident": "phone"
+ },
+ {
+  "subject": 82,
+  "family": "redis",
+  "encoding": "plain",
+  "ident": "iban"
+ },
+ {
+  "subject": 66,
+  "family": "postgres",
+  "encoding": "plain",
+  "ident": "email"
+ },
+ {
+  "subject": 84,
+  "family": "backups",
+  "encoding": "gzip",
+  "ident": "email"
+ },
+ {
+  "subject": 80,
+  "family": "app_logs",
+  "encoding": "plain",
+  "ident": "email"
+ },
+ {
+  "subject": 24,
+  "family": "backups",
+  "encoding": "gzip",
+  "ident": "iban"
+ },
+ {
+  "subject": 22,
+  "family": "backups",
+  "encoding": "gzip",
+  "ident": "email"
+ },
+ {
+  "subject": 5,
+  "family": "redis",
+  "encoding": "plain",
+  "ident": "email"
+ },
+ {
+  "subject": 27,
+  "family": "postgres",
+  "encoding": "base64_json",
+  "ident": "phone"
+ },
+ {
+  "subject": 74,
+  "family": "postgres",
+  "encoding": "base64_json",
+  "ident": "phone"
+ },
+ {
+  "subject": 13,
+  "family": "app_logs",
+  "encoding": "url",
+  "ident": "email"
+ },
+ {
+  "subject": 87,
+  "family": "redis",
+  "encoding": "plain",
+  "ident": "phone"
+ }
+]

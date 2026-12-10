@@ -1,0 +1,121 @@
+19:16:49 [C0_naive rep1] starting fresh stack
+19:17:13 [C0_naive rep1] backup and pre-erasure scan
+19:17:23 [C0_naive rep1] erasing 60 customers
+19:17:34 [C0_naive rep1] scan at +0s took 5.9s
+19:18:04 [C0_naive rep1] scan at +30s took 6.6s
+19:19:06 [C0_naive rep1] scan at +90s took 8.1s
+19:20:38 [C0_naive rep1] scan at +180s took 9.9s
+19:22:41 [C0_naive rep1] scan at +300s took 13.3s
+19:22:45 [C1_complete rep1] starting fresh stack
+19:23:13 [C1_complete rep1] backup and pre-erasure scan
+19:23:23 [C1_complete rep1] erasing 60 customers
+19:23:33 [C1_complete rep1] scan at +0s took 5.7s
+19:24:04 [C1_complete rep1] scan at +30s took 6.4s
+19:25:06 [C1_complete rep1] scan at +90s took 7.8s
+19:26:37 [C1_complete rep1] scan at +180s took 9.5s
+19:28:41 [C1_complete rep1] scan at +300s took 12.9s
+19:28:45 [C2_hardened rep1] starting fresh stack
+19:29:14 [C2_hardened rep1] backup and pre-erasure scan
+19:29:23 [C2_hardened rep1] erasing 60 customers
+19:29:34 [C2_hardened rep1] scan at +0s took 5.8s
+19:30:05 [C2_hardened rep1] scan at +30s took 6.9s
+19:31:07 [C2_hardened rep1] scan at +90s took 8.3s
+19:32:38 [C2_hardened rep1] scan at +180s took 10.1s
+19:34:42 [C2_hardened rep1] scan at +300s took 13.3s
+19:34:46 [C0_naive rep2] starting fresh stack
+19:35:15 [C0_naive rep2] backup and pre-erasure scan
+19:35:24 [C0_naive rep2] erasing 60 customers
+19:35:34 [C0_naive rep2] scan at +0s took 5.6s
+19:36:05 [C0_naive rep2] scan at +30s took 6.6s
+19:37:07 [C0_naive rep2] scan at +90s took 8.1s
+19:38:38 [C0_naive rep2] scan at +180s took 9.8s
+19:40:42 [C0_naive rep2] scan at +300s took 13.2s
+19:40:46 [C1_complete rep2] starting fresh stack
+19:41:14 [C1_complete rep2] backup and pre-erasure scan
+19:41:24 [C1_complete rep2] erasing 60 customers
+19:41:35 [C1_complete rep2] scan at +0s took 5.9s
+19:42:05 [C1_complete rep2] scan at +30s took 6.6s
+19:43:07 [C1_complete rep2] scan at +90s took 8.1s
+19:44:39 [C1_complete rep2] scan at +180s took 10.0s
+Traceback (most recent call last):
+  File "C:\Users\AtraX\Documents\T8C-Erasure-Lab\lab.py", line 55, in <module>
+    from lab import analyze
+    ^^^^^^
+  File "C:\Users\AtraX\Documents\T8C-Erasure-Lab\lab.py", line 51, in main
+    log("smoke OK -> results/smoke")
+        ^^^^^^^^^^^^^^^^^
+  File "C:\Users\AtraX\Documents\T8C-Erasure-Lab\lab.py", line 28, in experiments
+    if (stack.RESULTS / "raw" / c / f"rep{rep}" / "meta.json").exists() and not a.force:
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\AtraX\Documents\T8C-Erasure-Lab\lab\experiment.py", line 115, in run
+    scan = stack.run_scanner(run_dir, f"t{off:04d}", env)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\AtraX\Documents\T8C-Erasure-Lab\lab\stack.py", line 79, in run_scanner
+    compose("--profile", "tools", "run", "--rm", "--no-deps", "scanner", "scan",
+  File "C:\Users\AtraX\Documents\T8C-Erasure-Lab\lab\stack.py", line 22, in compose
+    return subprocess.run([DOCKER, "compose", *args], cwd=ROOT, env={**os.environ, **(env or {})},
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\AtraX\AppData\Local\Programs\Python\Python312\Lib\subprocess.py", line 550, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\AtraX\AppData\Local\Programs\Python\Python312\Lib\subprocess.py", line 1228, in communicate
+    sts = self.wait(timeout=self._remaining_time(endtime))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\AtraX\AppData\Local\Programs\Python\Python312\Lib\subprocess.py", line 1264, in wait
+    return self._wait(timeout=timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\AtraX\AppData\Local\Programs\Python\Python312\Lib\subprocess.py", line 1593, in _wait
+    raise TimeoutExpired(self.args, timeout)
+subprocess.TimeoutExpired: Command '['C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker.EXE', 'compose', '--profile', 'tools', 'run', '--rm', '--no-deps', 'scanner', 'scan', '--subjects', '/results/raw/C1_complete/rep2/subjects.json', '--out', '/results/raw/C1_complete/rep2/scans/t0300.json', '--label', 't0300']' timed out after -4405.500000000001 seconds
+# 21:31:45 C1_complete rep2 discarded: host slept ~19:45-21:31 during the observation window (last scan at +6600 s instead of +300 s); rerun
+21:31:50 [eval rep1] starting fresh stack
+21:32:50 [eval rep1] done
+21:33:16 skip C0_naive rep1 (done)
+21:33:16 skip C1_complete rep1 (done)
+21:33:16 skip C2_hardened rep1 (done)
+21:33:16 skip C0_naive rep2 (done)
+21:33:16 [C1_complete rep2] starting fresh stack
+21:33:41 [C1_complete rep2] backup and pre-erasure scan
+21:33:50 [C1_complete rep2] erasing 60 customers
+21:34:01 [C1_complete rep2] scan at +0s took 5.6s
+21:34:32 [C1_complete rep2] scan at +30s took 6.4s
+21:35:34 [C1_complete rep2] scan at +90s took 8.4s
+21:37:05 [C1_complete rep2] scan at +180s took 9.8s
+21:39:08 [C1_complete rep2] scan at +300s took 13.0s
+21:39:12 [C2_hardened rep2] starting fresh stack
+21:39:41 [C2_hardened rep2] backup and pre-erasure scan
+21:39:50 [C2_hardened rep2] erasing 60 customers
+21:40:01 [C2_hardened rep2] scan at +0s took 5.9s
+21:40:32 [C2_hardened rep2] scan at +30s took 6.6s
+21:41:34 [C2_hardened rep2] scan at +90s took 8.3s
+21:43:06 [C2_hardened rep2] scan at +180s took 10.2s
+21:45:09 [C2_hardened rep2] scan at +300s took 13.5s
+21:45:13 [C0_naive rep3] starting fresh stack
+21:45:41 [C0_naive rep3] backup and pre-erasure scan
+21:45:51 [C0_naive rep3] erasing 60 customers
+21:46:01 [C0_naive rep3] scan at +0s took 5.7s
+21:46:32 [C0_naive rep3] scan at +30s took 6.6s
+21:47:35 [C0_naive rep3] scan at +90s took 9.2s
+21:49:10 [C0_naive rep3] scan at +180s took 14.7s
+21:51:09 [C0_naive rep3] scan at +300s took 13.9s
+21:51:13 [C1_complete rep3] starting fresh stack
+21:51:42 [C1_complete rep3] backup and pre-erasure scan
+21:51:51 [C1_complete rep3] erasing 60 customers
+21:52:03 [C1_complete rep3] scan at +0s took 6.5s
+21:52:34 [C1_complete rep3] scan at +30s took 7.5s
+21:53:36 [C1_complete rep3] scan at +90s took 9.5s
+21:55:08 [C1_complete rep3] scan at +180s took 11.5s
+21:57:12 [C1_complete rep3] scan at +300s took 15.4s
+21:57:16 [C2_hardened rep3] starting fresh stack
+21:57:44 [C2_hardened rep3] backup and pre-erasure scan
+21:57:55 [C2_hardened rep3] erasing 60 customers
+21:58:07 [C2_hardened rep3] scan at +0s took 6.5s
+21:58:38 [C2_hardened rep3] scan at +30s took 7.4s
+21:59:40 [C2_hardened rep3] scan at +90s took 9.6s
+22:01:12 [C2_hardened rep3] scan at +180s took 11.9s
+22:03:15 [C2_hardened rep3] scan at +300s took 15.3s
+22:03:26 skip eval rep1 (done)
+22:03:26 [eval rep2] starting fresh stack
+22:04:20 [eval rep2] done
+22:04:20 [eval rep3] starting fresh stack
+22:05:18 [eval rep3] done

@@ -1,0 +1,722 @@
+[
+ {
+  "customer_id": 4,
+  "role": "erase",
+  "identifiers": {
+   "email": "ryan.moore.buqn@gmail.com",
+   "phone": "(356)480-7235",
+   "iban": "GB45JBOZ97438271392188"
+  }
+ },
+ {
+  "customer_id": 19,
+  "role": "erase",
+  "identifiers": {
+   "email": "auguste.legros.3tz3@live.com",
+   "phone": "01 73 32 91 02",
+   "iban": "GB47GTFD88410305513257"
+  }
+ },
+ {
+  "customer_id": 30,
+  "role": "control",
+  "identifiers": {
+   "email": "neil.pearson.ga72@hotmail.co.uk",
+   "phone": "+44306 999 0399",
+   "iban": "GB31DAZX98758997880906"
+  }
+ },
+ {
+  "customer_id": 32,
+  "role": "control",
+  "identifiers": {
+   "email": "constance.devaux.3va6@gmail.com",
+   "phone": "03 84 84 49 04",
+   "iban": "GB57HKCN97060113624670"
+  }
+ },
+ {
+  "customer_id": 33,
+  "role": "control",
+  "identifiers": {
+   "email": "mario.ferrari.48g9@poste.it",
+   "phone": "+39 0984041872",
+   "iban": "GB38ZDJJ57786350990873"
+  }
+ },
+ {
+  "customer_id": 58,
+  "role": "control",
+  "identifiers": {
+   "email": "jesse.whitaker.2lig@gmail.com",
+   "phone": "994-891-7993x947",
+   "iban": "DE94417395313655281217"
+  }
+ },
+ {
+  "customer_id": 59,
+  "role": "control",
+  "identifiers": {
+   "email": "vito.smirnoff.usws@tim.it",
+   "phone": "36291573066",
+   "iban": "GB91WXRW20016796979784"
+  }
+ },
+ {
+  "customer_id": 62,
+  "role": "erase",
+  "identifiers": {
+   "email": "michelle.ramos.28si@laposte.net",
+   "phone": "+33 (0)1 58 16 79 69",
+   "iban": "FR2679784268035101119375924"
+  }
+ },
+ {
+  "customer_id": 69,
+  "role": "erase",
+  "identifiers": {
+   "email": "greca.gentilini.lyvp@outlook.com",
+   "phone": "3638964716",
+   "iban": "FR2799394776242862653749508"
+  }
+ },
+ {
+  "customer_id": 72,
+  "role": "control",
+  "identifiers": {
+   "email": "timothe.lesage.ohr3@hotmail.fr",
+   "phone": "+33 (0)4 34 06 57 99",
+   "iban": "GB25KOCA38718691573066"
+  }
+ },
+ {
+  "customer_id": 77,
+  "role": "erase",
+  "identifiers": {
+   "email": "bernadette.legros.8zpx@yahoo.fr",
+   "phone": "0518645642",
+   "iban": "IT82X7210971790449545252407"
+  }
+ },
+ {
+  "customer_id": 89,
+  "role": "erase",
+  "identifiers": {
+   "email": "valrie.humbert.38h7@bouygtel.fr",
+   "phone": "02 61 89 55 02",
+   "iban": "IT34Q2831895838528780170924"
+  }
+ },
+ {
+  "customer_id": 94,
+  "role": "control",
+  "identifiers": {
+   "email": "ugolino.vendetti.q1i9@poste.it",
+   "phone": "+39 05713700464",
+   "iban": "GB20WBDK64590782069913"
+  }
+ },
+ {
+  "customer_id": 120,
+  "role": "erase",
+  "identifiers": {
+   "email": "danielle.lemoine.b162@wanadoo.fr",
+   "phone": "+33 2 45 89 58 38",
+   "iban": "FR8952878017092450531299906"
+  }
+ },
+ {
+  "customer_id": 131,
+  "role": "erase",
+  "identifiers": {
+   "email": "johanne.tsche.xt84@web.de",
+   "phone": "06752222781",
+   "iban": "GB82FPHS79335728574817"
+  }
+ },
+ {
+  "customer_id": 132,
+  "role": "erase",
+  "identifiers": {
+   "email": "andre.lefort.nyz5@wanadoo.fr",
+   "phone": "+33 (0)1 80 83 66 73",
+   "iban": "FR1619924584044869947124213"
+  }
+ },
+ {
+  "customer_id": 149,
+  "role": "erase",
+  "identifiers": {
+   "email": "rosina.trezzini.tubb@gmail.com",
+   "phone": "+39 37106179107",
+   "iban": "GB63BAJT81580843008973"
+  }
+ },
+ {
+  "customer_id": 150,
+  "role": "erase",
+  "identifiers": {
+   "email": "patrizio.ariasso.4pkb@vodafone.it",
+   "phone": "+39 37149165320",
+   "iban": "IT49N4703663952092918841937"
+  }
+ },
+ {
+  "customer_id": 157,
+  "role": "erase",
+  "identifiers": {
+   "email": "lucas.menard.hz1o@laposte.net",
+   "phone": "+33 (0)4 27 53 58 57",
+   "iban": "DE61087618110399462964"
+  }
+ },
+ {
+  "customer_id": 159,
+  "role": "erase",
+  "identifiers": {
+   "email": "linda.weimer.zlzr@googlemail.com",
+   "phone": "(04154) 01193",
+   "iban": "GB51OVJD54011934953069"
+  }
+ },
+ {
+  "customer_id": 171,
+  "role": "erase",
+  "identifiers": {
+   "email": "eugne.prvost.g6sy@ifrance.com",
+   "phone": "+33 3 89 38 09 70",
+   "iban": "FR4772240861143586685435346"
+  }
+ },
+ {
+  "customer_id": 172,
+  "role": "erase",
+  "identifiers": {
+   "email": "karlfried.trupp.pvqz@googlemail.com",
+   "phone": "01469 31547",
+   "iban": "GB36PIWB42775576229913"
+  }
+ },
+ {
+  "customer_id": 176,
+  "role": "control",
+  "identifiers": {
+   "email": "victor.chauveau.m38o@laposte.net",
+   "phone": "01 58 64 70 36",
+   "iban": "IT56T5054010429927529891817"
+  }
+ },
+ {
+  "customer_id": 175,
+  "role": "erase",
+  "identifiers": {
+   "email": "margaret.lejeune.wmon@bouygtel.fr",
+   "phone": "03 80 27 60 28",
+   "iban": "GB82DYCB56671357559305"
+  }
+ },
+ {
+  "customer_id": 179,
+  "role": "erase",
+  "identifiers": {
+   "email": "paige.baker.8le5@hotmail.co.uk",
+   "phone": "0161 496 0072",
+   "iban": "DE16970722408611435866"
+  }
+ },
+ {
+  "customer_id": 186,
+  "role": "erase",
+  "identifiers": {
+   "email": "sibylla.trupp.i3c0@gmail.com",
+   "phone": "00042347708",
+   "iban": "GB86QUNL26463276028382"
+  }
+ },
+ {
+  "customer_id": 193,
+  "role": "erase",
+  "identifiers": {
+   "email": "travis.gonzales.k8m9@gmail.com",
+   "phone": "767.649.8609",
+   "iban": "GB31SBXF42685273834723"
+  }
+ },
+ {
+  "customer_id": 209,
+  "role": "control",
+  "identifiers": {
+   "email": "dina.paltrinieri.eqwj@tim.it",
+   "phone": "+39 37365320717",
+   "iban": "FR7999275298918173106995558"
+  }
+ },
+ {
+  "customer_id": 212,
+  "role": "control",
+  "identifiers": {
+   "email": "pauline.letellier.yz09@free.fr",
+   "phone": "+33 (0)6 17 63 97 20",
+   "iban": "GB82ZBQB84700216453599"
+  }
+ },
+ {
+  "customer_id": 222,
+  "role": "erase",
+  "identifiers": {
+   "email": "carla.stevenson.6s2a@yahoo.com",
+   "phone": "+1-770-545-3777",
+   "iban": "IT74W0416155144995891468840"
+  }
+ },
+ {
+  "customer_id": 229,
+  "role": "erase",
+  "identifiers": {
+   "email": "jocelyn.norris.sxtx@gmail.com",
+   "phone": "001-905-249-2053x90286",
+   "iban": "IT54H6477115038315964426614"
+  }
+ },
+ {
+  "customer_id": 240,
+  "role": "erase",
+  "identifiers": {
+   "email": "nico.gie.wyhh@gmx.de",
+   "phone": "+49(0)5475451951",
+   "iban": "DE60265320751957911707"
+  }
+ },
+ {
+  "customer_id": 253,
+  "role": "erase",
+  "identifiers": {
+   "email": "jeannine.benoit.9qag@orange.fr",
+   "phone": "+33 (0)4 76 20 33 41",
+   "iban": "FR3358887107097045236991586"
+  }
+ },
+ {
+  "customer_id": 263,
+  "role": "control",
+  "identifiers": {
+   "email": "jean.durand.w3na@live.com",
+   "phone": "+33 2 43 85 68 61",
+   "iban": "GB51AAVE18693176959867"
+  }
+ },
+ {
+  "customer_id": 271,
+  "role": "erase",
+  "identifiers": {
+   "email": "mark.johnson.800p@hotmail.com",
+   "phone": "312.283.8438x003",
+   "iban": "FR3752245420410945850019990"
+  }
+ },
+ {
+  "customer_id": 277,
+  "role": "erase",
+  "identifiers": {
+   "email": "margaud.gay.olt1@dbmail.com",
+   "phone": "0632797227",
+   "iban": "DE35152899431187927237"
+  }
+ },
+ {
+  "customer_id": 278,
+  "role": "erase",
+  "identifiers": {
+   "email": "lynda.williams.9ssu@hotmail.co.uk",
+   "phone": "0118 4960284",
+   "iban": "DE98448196932461927963"
+  }
+ },
+ {
+  "customer_id": 286,
+  "role": "erase",
+  "identifiers": {
+   "email": "benjamin.ryan.n2ix@yahoo.com",
+   "phone": "+1-359-222-0205x6478",
+   "iban": "IT73C2811241767844900084939"
+  }
+ },
+ {
+  "customer_id": 306,
+  "role": "control",
+  "identifiers": {
+   "email": "jamie.marshall.0axh@hotmail.com",
+   "phone": "028 9018 0106",
+   "iban": "IT32T7177217033038440980089"
+  }
+ },
+ {
+  "customer_id": 321,
+  "role": "erase",
+  "identifiers": {
+   "email": "lucas.rey.4pwg@dbmail.com",
+   "phone": "06 56 28 00 97",
+   "iban": "GB81FTHB44274810498905"
+  }
+ },
+ {
+  "customer_id": 325,
+  "role": "erase",
+  "identifiers": {
+   "email": "judith.hall.qomx@hotmail.com",
+   "phone": "(020) 7496 0420",
+   "iban": "DE89670419997778242727"
+  }
+ },
+ {
+  "customer_id": 326,
+  "role": "erase",
+  "identifiers": {
+   "email": "susan.antoine.lpdq@sfr.fr",
+   "phone": "0437624831",
+   "iban": "IT49V5134510006417974489981"
+  }
+ },
+ {
+  "customer_id": 331,
+  "role": "erase",
+  "identifiers": {
+   "email": "abdul.griffiths.e4vr@hotmail.co.uk",
+   "phone": "+44(0)151 4960130",
+   "iban": "FR9294457414041570193950366"
+  }
+ },
+ {
+  "customer_id": 336,
+  "role": "erase",
+  "identifiers": {
+   "email": "simon.lee.dnc0@hotmail.co.uk",
+   "phone": "02074960870",
+   "iban": "DE73384409800898704491"
+  }
+ },
+ {
+  "customer_id": 338,
+  "role": "erase",
+  "identifiers": {
+   "email": "odette.robert.tsd7@tiscali.fr",
+   "phone": "+33 (0)4 83 76 96 48",
+   "iban": "DE72994124562887873134"
+  }
+ },
+ {
+  "customer_id": 348,
+  "role": "erase",
+  "identifiers": {
+   "email": "ins.perez.oh6v@orange.fr",
+   "phone": "+33 (0)1 77 27 42 08",
+   "iban": "IT61K8102100034959487899781"
+  }
+ },
+ {
+  "customer_id": 353,
+  "role": "erase",
+  "identifiers": {
+   "email": "nicol.stein.pk4o@tim.it",
+   "phone": "351068424",
+   "iban": "DE95666452186816141209"
+  }
+ },
+ {
+  "customer_id": 371,
+  "role": "erase",
+  "identifiers": {
+   "email": "gian.borromini.y8op@libero.it",
+   "phone": "35188666497",
+   "iban": "GB24IBGY09715769648555"
+  }
+ },
+ {
+  "customer_id": 374,
+  "role": "erase",
+  "identifiers": {
+   "email": "vittoria.foletti.548t@live.com",
+   "phone": "+39 381513210",
+   "iban": "GB21DDYY44163116590082"
+  }
+ },
+ {
+  "customer_id": 379,
+  "role": "erase",
+  "identifiers": {
+   "email": "thomas.wallace.iz06@hotmail.com",
+   "phone": "7628663066",
+   "iban": "IT87N5983781676450419383365"
+  }
+ },
+ {
+  "customer_id": 385,
+  "role": "control",
+  "identifiers": {
+   "email": "marcus.lane.3dsv@hotmail.co.uk",
+   "phone": "+44(0)1314960451",
+   "iban": "GB59NERC43205760739029"
+  }
+ },
+ {
+  "customer_id": 402,
+  "role": "control",
+  "identifiers": {
+   "email": "michael.reyes.g0s7@yahoo.com",
+   "phone": "(322)834-6366x9605",
+   "iban": "FR4940804778287361044996155"
+  }
+ },
+ {
+  "customer_id": 420,
+  "role": "erase",
+  "identifiers": {
+   "email": "kristina.scheibe.etcv@gmx.de",
+   "phone": "05232 088425",
+   "iban": "GB69RLAN33677130352061"
+  }
+ },
+ {
+  "customer_id": 422,
+  "role": "erase",
+  "identifiers": {
+   "email": "tonino.zabarella.6011@virgilio.it",
+   "phone": "+39 0565045733",
+   "iban": "DE53625611418153236471"
+  }
+ },
+ {
+  "customer_id": 424,
+  "role": "erase",
+  "identifiers": {
+   "email": "joshua.rivera.nlha@gmail.com",
+   "phone": "001-789-843-0374x58498",
+   "iban": "FR4396965172540540563193525"
+  }
+ },
+ {
+  "customer_id": 429,
+  "role": "erase",
+  "identifiers": {
+   "email": "alyssa.keith.sgej@gmail.com",
+   "phone": "6596227082",
+   "iban": "DE91344452642154334390"
+  }
+ },
+ {
+  "customer_id": 449,
+  "role": "erase",
+  "identifiers": {
+   "email": "athanasios.vollbrecht.lexq@yahoo.de",
+   "phone": "04436 83177",
+   "iban": "DE19088830504573063277"
+  }
+ },
+ {
+  "customer_id": 458,
+  "role": "erase",
+  "identifiers": {
+   "email": "pietro.aloisio.rxdy@yahoo.com",
+   "phone": "3757771972",
+   "iban": "FR8461940212959553301475753"
+  }
+ },
+ {
+  "customer_id": 459,
+  "role": "control",
+  "identifiers": {
+   "email": "chantal.chevallier.n3bk@dbmail.com",
+   "phone": "+33 4 13 06 78 38",
+   "iban": "GB02IHTA14713856683891"
+  }
+ },
+ {
+  "customer_id": 490,
+  "role": "control",
+  "identifiers": {
+   "email": "astrid.georges.3lr6@hotmail.fr",
+   "phone": "+33 4 27 05 60 71",
+   "iban": "GB80KWPG87563829040490"
+  }
+ },
+ {
+  "customer_id": 494,
+  "role": "erase",
+  "identifiers": {
+   "email": "ettore.mondaini.tyrv@hotmail.it",
+   "phone": "336657735",
+   "iban": "GB83WDSL77725145385418"
+  }
+ },
+ {
+  "customer_id": 499,
+  "role": "erase",
+  "identifiers": {
+   "email": "angela.simmons.cstv@yahoo.com",
+   "phone": "456-761-0900x79541",
+   "iban": "GB10KVTQ85065188904750"
+  }
+ },
+ {
+  "customer_id": 524,
+  "role": "erase",
+  "identifiers": {
+   "email": "luigina.metella.ea7a@tele2.it",
+   "phone": "+39 0157435034",
+   "iban": "FR4781032061708285927715691"
+  }
+ },
+ {
+  "customer_id": 531,
+  "role": "control",
+  "identifiers": {
+   "email": "chelsea.newton.255d@hotmail.co.uk",
+   "phone": "0117 496 0775",
+   "iban": "DE85871200564269104001"
+  }
+ },
+ {
+  "customer_id": 541,
+  "role": "erase",
+  "identifiers": {
+   "email": "declan.taylor.davz@outlook.com",
+   "phone": "029 2018087",
+   "iban": "FR8025408455531622723805168"
+  }
+ },
+ {
+  "customer_id": 549,
+  "role": "erase",
+  "identifiers": {
+   "email": "gilberto.salgari.j1pv@vodafone.it",
+   "phone": "34935111842",
+   "iban": "IT41C0636634404286607119713"
+  }
+ },
+ {
+  "customer_id": 585,
+  "role": "erase",
+  "identifiers": {
+   "email": "evamaria.juncken.ft3c@web.de",
+   "phone": "(03074) 350354",
+   "iban": "DE31925061209386007921"
+  }
+ },
+ {
+  "customer_id": 588,
+  "role": "control",
+  "identifiers": {
+   "email": "terry.little.an61@yahoo.com",
+   "phone": "+44114 496 0622",
+   "iban": "IT50A6330246034172504326983"
+  }
+ },
+ {
+  "customer_id": 595,
+  "role": "erase",
+  "identifiers": {
+   "email": "shannon.murillo.ikeh@yahoo.com",
+   "phone": "+1-204-932-6983x12999",
+   "iban": "GB05NBBK34557651929074"
+  }
+ },
+ {
+  "customer_id": 608,
+  "role": "control",
+  "identifiers": {
+   "email": "joseph.parker.oltr@hotmail.com",
+   "phone": "001-547-503-1909",
+   "iban": "GB40XNMC97941368534770"
+  }
+ },
+ {
+  "customer_id": 614,
+  "role": "erase",
+  "identifiers": {
+   "email": "alexandrie.blot.6mmz@bouygtel.fr",
+   "phone": "0553894703",
+   "iban": "IT56D9769013892294386520658"
+  }
+ },
+ {
+  "customer_id": 616,
+  "role": "erase",
+  "identifiers": {
+   "email": "giancarlo.fallaci.tp6a@hotmail.com",
+   "phone": "0578390877",
+   "iban": "IT41I5446894703190998335172"
+  }
+ },
+ {
+  "customer_id": 632,
+  "role": "erase",
+  "identifiers": {
+   "email": "roger.gomez.bmeq@yahoo.fr",
+   "phone": "+33 2 45 02 23 50",
+   "iban": "GB18MTOH39197849122291"
+  }
+ },
+ {
+  "customer_id": 633,
+  "role": "erase",
+  "identifiers": {
+   "email": "galasso.lovato.gja7@hotmail.com",
+   "phone": "+39 3902653823",
+   "iban": "DE98039449598944187073"
+  }
+ },
+ {
+  "customer_id": 635,
+  "role": "erase",
+  "identifiers": {
+   "email": "gavin.thompson.9njh@outlook.com",
+   "phone": "028 9018831",
+   "iban": "FR3953824326552050956334704"
+  }
+ },
+ {
+  "customer_id": 648,
+  "role": "control",
+  "identifiers": {
+   "email": "paula.morton.tnky@gmail.com",
+   "phone": "(877)838-6792",
+   "iban": "GB07PRPA67965704153480"
+  }
+ },
+ {
+  "customer_id": 661,
+  "role": "erase",
+  "identifiers": {
+   "email": "andre.khnert.1200@gmx.de",
+   "phone": "02007 19183",
+   "iban": "FR5327608132169471188522582"
+  }
+ },
+ {
+  "customer_id": 666,
+  "role": "erase",
+  "identifiers": {
+   "email": "hanserich.stolze.r8zq@hotmail.de",
+   "phone": "05390873474",
+   "iban": "DE13544689470319099833"
+  }
+ },
+ {
+  "customer_id": 671,
+  "role": "erase",
+  "identifiers": {
+   "email": "victor.pineau.xe73@sfr.fr",
+   "phone": "+33 (0)4 92 41 94 71",
+   "iban": "DE74350385358631270145"
+  }
+ },
+ {
+  "customer_id": 674,
+  "role": "erase",
+  "identifiers": {
+   "email": "lydia.bond.7we9@hotmail.com",
+   "phone": "029 2018 0390",
+   "iban": "DE63213386818857492366"
+  }
+ }
+]

@@ -1,0 +1,4 @@
+condition,n,v3_residual_pct,v1_false_assurance_pct,v2_false_assurance_pct
+Naive delete,180,100.0,100.0,0.0
+Complete erasure,180,100.0,100.0,0.0
+Hardened,180,100.0,100.0,100.0

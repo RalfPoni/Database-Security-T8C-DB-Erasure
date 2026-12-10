@@ -1,0 +1,9 @@
+location,Naive delete,Complete erasure,Hardened
+Primary tables,100.0,0.0,0.0
+Replica tables,100.0,0.0,0.0
+Redis cache,100.0,0.0,0.0
+Data files,100.0,100.0,0.0
+WAL + archive,100.0,100.0,100.0
+Redis persistence,100.0,100.0,0.0
+App logs,100.0,100.0,0.0
+Backups,100.0,100.0,100.0
