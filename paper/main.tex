@@ -1,0 +1,194 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{cite}
+\usepackage{graphicx}
+\graphicspath{{../results/figures/}{figures/}}
+
+\begin{document}
+
+\title{Is It Really Gone? Verifying the Completeness of Personal Data Erasure Across Tables, Logs, Replicas and Backups}
+
+\author{\IEEEauthorblockN{Student A, Student B}
+\IEEEauthorblockA{MSc Cybersecurity, Software and Database Security\\Group project T8-C}}
+
+\maketitle
+
+\begin{abstract}
+The GDPR right to erasure is usually implemented as a DELETE statement in the application, but personal data is also copied into replicas, the write-ahead log (WAL), caches, log files and backups. We built a small containerised shop on PostgreSQL and Redis and a verifier that searches eight storage locations for a data subject's e-mail address, phone number and IBAN. We erased 60 synthetic customers per run under three strategies (naive delete, complete application-level erasure, and a hardened configuration), with three repetitions each, and scanned the system for five minutes afterwards. No strategy removed every copy of any customer: erased customers were still found in 8, 5 and 2 of the eight locations on average. The application's own check reported every customer as erased. On 180 copies we planted ourselves, our verifier found 100\%, a logical SQL and grep check 48\%, and the application check none.
+\end{abstract}
+
+\begin{IEEEkeywords}
+GDPR, right to erasure, PostgreSQL, Redis, backups, verification
+\end{IEEEkeywords}
+
+\section{Introduction}
+Article 17 of the GDPR gives people the right to have their personal data erased without undue delay \cite{gdpr}. In a typical web application this is handled by deleting the customer's row and returning a confirmation. In a real deployment, however, the same data has already been copied to other places: order records that keep the shipping address, support tickets, an audit trail, the database's write-ahead log (WAL) and its archive, a streaming replica, a cache and the cache's persistence files, application logs and nightly backups. Shastri et al.\ list keeping data forever among the ``seven sins'' of personal-data systems \cite{shastri2019sins}, and database forensics has shown for years that deleted rows survive in storage \cite{stahlberg2007threats,wagner2019db3f}.
+
+A data protection officer who receives an erasure request therefore faces a simple question with no simple answer: \emph{is the data really gone, and how do we know?} This paper studies that question in a small but realistic lab. It is sub-topic C of a team project; sub-topics A and B look at finding personal data and at masking test copies. We ask:
+\begin{itemize}
+\item \textbf{RQ1}: How many copies of personal data remain after the application processes an erasure request?
+\item \textbf{RQ2}: How long do these copies persist under default retention settings?
+\item \textbf{RQ3}: Can an automated check reliably confirm that erasure is complete?
+\end{itemize}
+We test three hypotheses. \textbf{H1}: even complete application-level erasure leaves copies outside the live tables. \textbf{H2}: under default settings most copies outlive the observation window. \textbf{H3}: an application-level check reports erasure while copies remain, and a verifier that reads physical storage finds more copies than a logical check.
+
+\section{Related Work}
+\textbf{GDPR and databases.} Shastri et al.\ describe how GDPR obligations clash with the way data systems are built \cite{shastri2019sins} and measure the performance cost of adding GDPR features to Redis and PostgreSQL \cite{shastri2020gdprbench}. K9db goes further and makes deletion correct by construction, by tracking which data belongs to which user in the storage layer \cite{albab2023k9db}. These works are about deciding \emph{what} to delete; we measure what is left \emph{after} the delete.
+
+\textbf{Deleted data in storage.} Stahlberg et al.\ showed that deleted records remain in table pages, indexes and transaction logs \cite{stahlberg2007threats}, and the DB3F toolkit recovers them from database files \cite{wagner2019db3f}. Lethe looks at how long a delete takes to become physical in LSM storage engines and makes that time tunable \cite{sarkar2020lethe}. Each of these studies one storage engine.
+
+\textbf{Backups.} Politou et al.\ discuss why backups and the right to be forgotten fit together badly \cite{politou2018backups}, and Scope et al.\ propose encrypting backups so that data can be removed by destroying keys \cite{scope2022purging}, which NIST calls cryptographic erase \cite{nist80088}.
+
+We did not find a study that follows the same customers through the tables, replica, WAL, cache, logs and backups of one deployment at once, or one that tests erasure verifiers against known ground truth. That is the gap this paper addresses.
+
+\section{Method}
+\subsection{Lab}
+The lab runs in Docker Compose with pinned image versions:
+\begin{itemize}
+\item PostgreSQL 16 primary with WAL archiving (\texttt{archive\_timeout} of 60\,s) and a streaming replica;
+\item Redis 7 used as a profile cache, with append-only (AOF) persistence;
+\item a backup job that writes a gzip-compressed \texttt{pg\_dump} every 60\,s and keeps the newest four (one ``day'' per minute);
+\item a small FastAPI shop that writes a rotating application log;
+\item Grafana for the dashboards.
+\end{itemize}
+The schema has customers, orders that copy the shipping name, address and e-mail (as invoices do), support tickets with free text and a JSON field, reviews, and an audit log filled by a trigger. All personal data is synthetic and generated with Faker in five locales.
+
+\subsection{Conditions}
+Table~\ref{tab:conditions} shows the three erasure strategies. C0 is what many applications do. C1 is a careful application-level erasure. C2 adds two infrastructure measures: the application logs a pseudonym (a salted hash) instead of personal data, and after each batch of erasures a \emph{finaliser} rewrites the affected tables (\texttt{VACUUM FULL}), forces a checkpoint and asks Redis to rewrite its persistence files.
+
+\begin{table}[t]
+\caption{Erasure strategies}
+\label{tab:conditions}
+\centering
+\begin{tabular}{|l|p{5.5cm}|}
+\hline
+C0 Naive & Delete the customer row. Logs contain personal data. \\
+\hline
+C1 Complete & C0, plus clear order copies, delete tickets, reviews and audit rows, and delete the customer's cache keys. \\
+\hline
+C2 Hardened & C1, plus pseudonymised logs and the finaliser. \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Procedure}
+Each run starts from an empty stack and creates 680 customers through the shop's API, with orders, tickets, reviews and profile views. Of these, 60 are erased and 20 are kept as controls. We take a backup, scan once to confirm where each customer is stored, then send the 60 erasure requests. While other customers keep using the shop (about eight requests per second), we scan the system 0, 30, 90, 180 and 300\,s after the last erasure. Each condition runs three times with the same random seeds, so all conditions see the same customers. One run was discarded and repeated because the host computer went to sleep during it.
+
+\subsection{Verifier}
+The verifier runs in its own container, which mounts every storage volume read-only. It checks eight locations: the primary and replica tables (every row of every table, via SQL), the Redis keys, the PostgreSQL data files, the WAL and the WAL archive, the Redis persistence files, the application logs and the backups. It looks for each customer's e-mail, phone number and IBAN as plain text (ignoring case), URL-encoded and base64-encoded. It also decompresses gzip backups and the compressed values inside Redis snapshot files. We compare three verifiers:
+\begin{itemize}
+\item \textbf{V1} asks the shop whether the customer still exists;
+\item \textbf{V2} is a logical check an administrator might script: SQL over all tables, the Redis keys, and a plain-text \texttt{grep} of logs and backups;
+\item \textbf{V3} is our full verifier.
+\end{itemize}
+
+\subsection{Ground truth for RQ3}
+For real erasures we cannot know for sure where copies are, so we also built a test with known answers. In each of three runs we create 100 fake customers that never pass through the shop and plant copies of 60 of them, each in one place and in one encoding: as a plain row, base64 inside JSON or an inserted-then-deleted row in PostgreSQL; as a Redis value; as a plain or URL-encoded log line; or in a gzip backup. The other 40 are not planted anywhere. Scheduled backups are paused while planting, so the answers stay exact. Each fake customer and storage family (PostgreSQL, Redis, logs, backups) forms one labelled pair, giving 1,200 pairs in total.
+
+\subsection{Statistics}
+We report percentages with Wilson 95\% confidence intervals. To compare the number of residual locations per customer between strategies we use a Kruskal-Wallis test and pairwise Mann-Whitney tests with Holm correction. To compare V2 and V3 on the same planted copies we use McNemar's exact test.
+
+\section{Results}
+\subsection{RQ1: How many copies remain?}
+Fig.~\ref{fig:residuals} shows, for each location, the share of erased customers that were still found right after the erasure. The picture is the same in all three repetitions.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.85\columnwidth]{fig1_residuals.pdf}
+\caption{Erased customers (\%) still found in each location right after erasure (three runs, 180 customers per strategy).}
+\label{fig:residuals}
+\end{figure}
+
+\textbf{Naive delete (C0).} Every erased customer was still found in all eight locations. Deleting the customer row does not touch the order copies, the tickets or the audit log; the audit trigger even adds one more copy at the moment of deletion. The replica mirrors all of this, and the cache, logs and backups are never touched.
+
+\textbf{Complete erasure (C1).} The live tables, the replica and the cache were clean, but every customer was still in 5 locations: the deleted rows were still physically in the data files, and copies remained in the WAL, the Redis AOF file, the application log and the backups.
+
+\textbf{Hardened (C2).} The finaliser removed the deleted rows from the data files and the old values from the Redis files, and the logs never contained personal data. What remained for every customer were the WAL (including the archive) and the backups. These cannot be cleaned by the application at all.
+
+Table~\ref{tab:rq1} summarises this per customer. No customer was fully erased under any strategy (0 of 180, 95\% CI 0--2\%). The differences between strategies are significant (Kruskal-Wallis $H=539$, $p<10^{-117}$; every pairwise comparison $p<10^{-78}$ after Holm correction). \textbf{H1 is supported.}
+
+\begin{table}[t]
+\caption{Per erased customer, right after erasure}
+\label{tab:rq1}
+\centering
+\begin{tabular}{|l|r|r|r|}
+\hline
+ & C0 & C1 & C2 \\
+\hline
+Locations still holding a copy (of 8) & 8 & 5 & 2 \\
+Fully erased & 0\% & 0\% & 0\% \\
+V1 says ``erased'' & 100\% & 100\% & 100\% \\
+V2 says ``erased'' & 0\% & 0\% & 100\% \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{RQ2: How long do copies persist?}
+Fig.~\ref{fig:pers} shows the share of erased customers found over the five minutes after erasure. Only one location changed: the backups. With four backups kept and one taken per minute, the last backup made before the erasure was rotated out between 180 and 300\,s in C1 and C2. In C0 this did not help, because the backups taken \emph{after} the erasure still contained the customers, who were still in the live tables. Every other copy was still there after five minutes. In particular, the deleted rows stayed in the data files for the whole window despite the background traffic; only the table rewrite in the C2 finaliser removed them.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.9\textwidth]{fig2_persistence.pdf}
+\caption{Erased customers (\%) still found in each location over time (mean of three runs). Lines that overlap are drawn with different widths and markers.}
+\label{fig:pers}
+\end{figure*}
+
+How long the remaining copies would last on a real system depends on settings that we did not change. Redis cache entries expire after their time-to-live (one hour here), and backups last as long as the rotation keeps them (in practice often weeks). The PostgreSQL WAL archive and the Docker and application logs have no automatic deletion by default, and recycled WAL files keep their old content until they are overwritten. \textbf{H2 is supported}: under default settings only the cache TTL and backup rotation limit how long copies survive.
+
+\subsection{RQ3: Can verification be automated?}
+\textbf{Real erasures.} V1 reported every erased customer as gone in all three strategies, while V3 found copies of all of them (Table~\ref{tab:rq1}): a false-assurance rate of 100\%. V2 was correct for C0 and C1, because plain copies stayed in the logs and backups, but it reported every customer as erased in C2, where the remaining copies are only in the WAL and in compressed backups. For the 20 control customers per run, all verifiers correctly reported the data as present.
+
+\textbf{Planted copies.} Table~\ref{tab:rq3} shows the results on the planted copies. V3 found all of them (recall 100\%) with no false positives. V2 found 48\% and V1 none. Every copy found by V2 was also found by V3, and V3 found 93 that V2 missed (McNemar $p<10^{-27}$). Fig.~\ref{fig:recall} shows where V2 fails: deleted rows, base64 inside JSON, URL-encoded log lines and gzip backups. Each of these is ordinary behaviour of a real system, not an artificial trick. \textbf{H3 is supported.}
+
+\begin{table}[t]
+\caption{Verifiers on planted copies (180 planted, 1,020 clean pairs)}
+\label{tab:rq3}
+\centering
+\begin{tabular}{|l|c|c|c|}
+\hline
+Verifier & Recall (95\% CI) & Precision & False pos. \\
+\hline
+V1 application & 0\% (0--2) & -- & 0 \\
+V2 logical & 48\% (41--56) & 1.00 & 0 \\
+V3 full & 100\% (98--100) & 1.00 & 0 \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig3_recall.pdf}
+\caption{Planted copies found per storage type and encoding. V1 found none in any category and is not shown.}
+\label{fig:recall}
+\end{figure}
+
+\textbf{Cost.} A full scan of all eight locations took 9\,s on a laptop. An erasure request took 4/7/9\,ms (median, C0/C1/C2), and the finaliser added about 0.2\,s per batch of 60.
+
+\section{Discussion}
+\textbf{For developers.} Erasure has to follow the data, not just the customer row. The naive delete missed three kinds of copy that are common in real applications: snapshots kept on orders, free text in which customers repeat their own contact details, and an audit trigger that writes a new copy at the moment of deletion. Cache invalidation has to cover every key that contains the identifier, not only the one keyed by ID. Logging personal data (CWE-532) spreads it into files that are kept indefinitely by default.
+
+\textbf{For database administrators.} Even complete application-level erasure leaves copies in physical storage (CWE-226, CWE-459 \cite{cwe}). A finaliser that rewrites the affected tables and the Redis files costs well under a second per batch and removes most of them. The WAL archive and existing backups are different: they can only be cleaned by rewriting them. Two options remain. One is to keep them no longer than the erasure deadline (one month under GDPR) and to re-apply all erasures after any restore \cite{politou2018backups}. The other is to encrypt each customer's data with a separate key and destroy the key on erasure \cite{scope2022purging,nist80088}, which we did not test.
+
+\textbf{For auditors.} An ``account not found'' response is not evidence of erasure: V1 gave false assurance for every customer. Verification has to read physical storage and decode the formats in which copies hide. A logical check missed every copy in the hardened setup, which is exactly the setup where a team believes it has done enough. Our verifier needs about 9\,s per scan, so it can run after every erasure batch, which fits the verification practices of the NIST SSDF \cite{nistssdf} and the GDPR's accountability principle.
+
+\textbf{Mapping to standards.} The residual copies we found correspond to CWE-459 (incomplete cleanup), CWE-226 (sensitive information not removed before reuse), CWE-532 (sensitive information in log files) and CWE-524 (sensitive information in a cache) \cite{cwe}. The changes in C1 and C2 follow the OWASP Logging Cheat Sheet (no personal data in logs) and the NIST SSDF practices on secure defaults and verification \cite{nistssdf}. The CIS PostgreSQL Benchmark recommends statement logging; if those logs record query parameters, the database server log becomes one more location that holds personal data. We left statement logging at PostgreSQL's default (off).
+
+\section{Threats to Validity}
+\textbf{Internal.} We observed five minutes with a shortened backup schedule, so slow processes such as log rotation and WAL file reuse were not measured; we discuss them from the default settings instead. The verifier only finds identifiers in the encodings it knows, so the true number of copies can only be higher. The planted copies in RQ3 were designed by us, so recall on other encodings may differ.
+
+\textbf{External.} We used one schema, a small data set (about 1,250 customers by the end of a run) and one stack. Larger tables change when autovacuum runs, and other databases (for example MySQL binary logs or MongoDB's oplog) and managed cloud services have other places where copies remain.
+
+\textbf{Construct.} We count a copy when an e-mail address, phone number or IBAN is found. Names and addresses are not unique enough to count reliably and were not searched, so a customer may still be identifiable where we report no copy.
+
+\section{Ethics}
+All experiments ran on our own local containers with synthetic data only; no real personal data or third-party systems were involved. The verifier only reads storage that the operator already controls. The behaviours we report are documented properties of PostgreSQL, Redis and Docker, not vulnerabilities, so no disclosure was needed.
+
+\section{Conclusion}
+Processing an erasure request through the application does not erase personal data. In our lab, naive deletion left every erased customer in all eight locations, careful application-level erasure still left 5, and a hardened configuration still left the WAL and the backups. Only the cache lifetime and backup rotation limited how long copies survived. The application's own check confirmed erasure while copies remained, and a logical check failed exactly where the system had been hardened. Erasure therefore has to be designed across the whole data life cycle, and it has to be verified on physical storage. The lab, the verifier and all data can be reproduced with one command (\texttt{python lab.py all}).
+
+\section*{AI Declaration}
+Claude (Anthropic) was used to help write the lab, verifier and analysis code and to draft parts of this paper. The authors reviewed the design, results and text.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
