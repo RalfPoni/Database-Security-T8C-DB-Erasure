@@ -106,6 +106,32 @@ def rq1(df):
     return share, pd.DataFrame(summary), kw, pd.DataFrame(pairs)
 
 
+def occurrences(runs):
+    """Median occurrences of an erased subject's identifiers per location, before and right after erasure."""
+    rows = []
+    for r in runs:
+        erased = [i for i, s in enumerate(r["subjects"]) if s["role"] == "erase"]
+        for label in ("pre", "t0000"):
+            counts = defaultdict(int)
+            for subj, loc, _ident, _variant, _decoded, n in r["scans"][label]["hits"]:
+                counts[(subj, loc)] += n
+            for i in erased:
+                for loc in LOCATIONS:
+                    rows.append({"condition": r["cond"], "scan": "before" if label == "pre" else "after",
+                                 "location": loc, "n": counts[(i, loc)]})
+    df = pd.DataFrame(rows)
+    out = df.groupby(["location", "condition", "scan"]).n.median().unstack(["condition", "scan"])
+    return out.reindex(list(LOCATIONS)).rename(index=LOCATIONS)
+
+
+def location_sizes(runs):
+    """Mean bytes searched and seconds per location in the scan right after erasure."""
+    rows = [{"location": loc, "mb": v["bytes"] / 1e6, "seconds": v["seconds"]}
+            for r in runs for loc, v in r["scans"]["t0000"]["locations"].items()]
+    out = pd.DataFrame(rows).groupby("location").mean()
+    return out.reindex(list(LOCATIONS)).rename(index=LOCATIONS)
+
+
 def rq2(df):
     per_rep = df.groupby(["condition", "location", "offset", "rep"]).present.mean().mul(100).reset_index()
     ts = per_rep.groupby(["condition", "location", "offset"]).present.agg(["mean", "std"]).reset_index()
@@ -265,6 +291,8 @@ def main():
     fa.round(1).to_csv(TABLES / "rq3_false_assurance.csv", index=False)
     ev_summary.round(3).to_csv(TABLES / "rq3_verifiers.csv", index=False)
     by_enc.round(1).to_csv(TABLES / "rq3_by_encoding.csv", index=False)
+    occurrences(runs).to_csv(TABLES / "rq1_occurrences.csv")
+    location_sizes(runs).round(2).to_csv(TABLES / "locations.csv")
     scan_s = [s["duration_s"] for r in runs for s in r["scans"].values()]
     erase_ms = {CONDITIONS[r["cond"]]["label"]: [] for r in runs}
     for r in runs:

@@ -1,0 +1,9 @@
+location,mb,seconds
+Primary tables,1.17,0.11
+Replica tables,1.17,0.11
+Redis cache,0.11,0.21
+Data files,32.21,1.4
+WAL + archive,83.89,4.0
+Redis persistence,0.25,0.02
+App logs,0.2,0.01
+Backups,1.15,0.07

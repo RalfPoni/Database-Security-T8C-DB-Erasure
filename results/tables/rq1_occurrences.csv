@@ -1,0 +1,11 @@
+condition,C0_naive,C0_naive,C1_complete,C1_complete,C2_hardened,C2_hardened
+scan,after,before,after,before,after,before
+location,,,,,,
+Primary tables,18.0,14.0,0.0,14.0,0.0,14.0
+Replica tables,18.0,14.0,0.0,14.0,0.0,14.0
+Redis cache,4.0,4.0,0.0,4.0,0.0,4.0
+Data files,15.0,15.0,15.0,15.0,0.0,15.0
+WAL + archive,33.0,15.0,35.0,16.0,34.0,15.0
+Redis persistence,4.0,4.0,5.0,4.0,0.0,4.0
+App logs,5.0,4.0,5.0,4.0,0.0,0.0
+Backups,14.0,14.0,14.0,14.0,14.0,14.0
