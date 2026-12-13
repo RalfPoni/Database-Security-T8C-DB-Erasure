@@ -92,11 +92,16 @@ C2 Hardened & C1, plus pseudonymised logs and the finaliser. \\
 \end{table}
 
 \subsection{Procedure}
-Each run starts from an empty stack and creates 680 customers through the shop's API, with orders, tickets, reviews and profile views. Of these, 60 are erased and 20 are kept as controls. We take a backup, scan once to confirm where each customer is stored, then send the 60 erasure requests. While other customers keep using the shop (about eight requests per second), we scan the system 0, 30, 90, 180 and 300\,s after the last erasure. Each condition runs three times with the same random seeds, so all conditions see the same customers. One run was discarded and repeated because the host computer went to sleep during it.
+Each run starts from an empty stack (all volumes deleted) and creates 680 customers through the shop's API, eight requests at a time. Of these, 60 are erased and 20 are kept as controls; both groups are called \emph{traced} customers. Every traced customer places one to three orders, opens a support ticket whose free text repeats their e-mail address and phone number (as real customers do), writes a review signed with their name, and views their profile once, which puts it in the cache. The other 600 customers place zero to two orders and open a ticket, write a review or view their profile with probabilities of 0.3, 0.3 and 0.5. The data comes from Faker in five locales (US, UK, German, Italian and French), so names, phone formats and IBANs vary, and every e-mail address, phone number and IBAN is unique within a run. We take a backup, scan once to confirm where each customer is stored, then send the 60 erasure requests. While other customers keep using the shop, we scan the system 0, 30, 90, 180 and 300\,s after the last erasure. Each condition runs three times with the same random seeds, so all conditions see the same customers. One run was discarded and repeated because the host computer went to sleep during it.
+
+During the observation window a background client keeps sending about eight requests per second: 25\% new customers, 40\% new orders and 35\% profile views. This keeps the WAL, the logs and the cache moving as they would in a live shop. Each run sent about 2,300 such requests, and none of them failed.
 
 \subsection{Verifier}
-The verifier runs in its own container, which mounts every storage volume read-only. It checks eight locations: the primary and replica tables (every row of every table, via SQL), the Redis keys, the PostgreSQL data files, the WAL and the WAL archive, the Redis persistence files, the application logs and the backups. It looks for each customer's e-mail, phone number and IBAN as plain text (ignoring case), URL-encoded and base64-encoded. It also decompresses gzip backups and the compressed values inside Redis snapshot files. We compare three verifiers:
-Table~\ref{tab:locations} lists the locations, how each is read, and how much data the verifier searched in a typical scan.
+The verifier runs in its own container, which mounts every storage volume read-only. It checks eight locations: the primary and replica tables (every row of every table, via SQL), the Redis keys, the PostgreSQL data files, the WAL and the WAL archive, the Redis persistence files, the application logs and the backups. Table~\ref{tab:locations} lists the locations, how each is read, and how much data the verifier searched in a typical scan.
+
+The verifier treats every location as a stream of bytes and searches all customers at once with an Aho-Corasick automaton, so the cost grows with the amount of data, not with the number of customers. Each identifier is searched in three forms. The \emph{plain} form ignores case, because e-mail addresses are often stored in lower case. The \emph{URL-encoded} form (for example \texttt{\%40} for \texttt{@}) catches identifiers in logged request paths and query strings. The \emph{base64} form is harder, because the encoding of a value depends on where it starts in the encoded text; the verifier therefore searches for the part of the encoding that is the same at all three possible byte alignments. Two decoders handle compressed formats: gzip for the backups, and LZF for the strings that Redis compresses inside its snapshot files. Every hit is recorded with its customer, identifier, location, form and whether it came from a decoder, so the same scan can also be used to compute what a weaker verifier would have seen. The verifier needs no knowledge of the schema and makes no changes; it only reads.
+
+We compare three verifiers:
 
 \begin{table}[t]
 \caption{Locations checked by the verifier (mean size and scan time over the nine runs, scan right after erasure)}
@@ -133,6 +138,8 @@ For RQ1 and RQ2 we use three metrics. The \emph{residual share} of a location is
 \subsection{Statistics}
 We report percentages with Wilson 95\% confidence intervals. To compare the number of residual locations per customer between strategies we use a Kruskal-Wallis test and pairwise Mann-Whitney tests with Holm correction. To compare V2 and V3 on the same planted copies we use McNemar's exact test.
 
+Three repetitions per condition are enough here because the outcome per customer turned out to be deterministic: within each strategy, every erased customer had the same number of residual locations in every run (standard deviation 0). The repetitions use different seeds, so they cover different customers, different data and a different order of requests; more runs would only add more identical results. The 180 erased customers per strategy are the unit of analysis for the tests.
+
 \section{Results}
 \subsection{RQ1: How many copies remain?}
 Fig.~\ref{fig:residuals} shows, for each location, the share of erased customers that were still found right after the erasure. The picture is the same in all three repetitions. The scan before erasure confirmed that every customer was present in all eight locations under C0 and C1, and in seven under C2, where the logs contain only pseudonyms.
@@ -152,27 +159,14 @@ Fig.~\ref{fig:residuals} shows, for each location, the share of erased customers
 
 Table~\ref{tab:rq1} summarises this per customer. No customer was fully erased under any strategy (0 of 180, 95\% CI 0--2\%). The differences between strategies are significant (Kruskal-Wallis $H=539$, $p<10^{-117}$; every pairwise comparison $p<10^{-78}$ after Holm correction). \textbf{H1 is supported.}
 
-\textbf{Erasure also adds copies.} Table~\ref{tab:occ} counts occurrences instead of locations. Before erasure, each customer's identifiers appeared about 14 times in the live tables (customer row, orders, tickets, reviews and audit rows) and about 15 times in the WAL. Under C0, the count in the live tables \emph{rose} to 18, because the audit trigger stored the deleted row once more. In all three strategies the WAL count roughly doubled: the erasure itself is written to the WAL, most likely together with full-page images of the pages it changed, which still contain the data. The hardened finaliser removed the copies from the data files and the Redis files, but its table rewrites are also logged, so the WAL count in C2 was as high as in C1.
+\textbf{Erasure also adds copies.} Fig.~\ref{fig:occ} counts occurrences instead of locations. Before erasure, each customer's identifiers appeared about 14 times in the live tables (customer row, orders, tickets, reviews and audit rows) and about 15 times in the WAL. Under C0, the count in the live tables \emph{rose} to 18, because the audit trigger stored the deleted row once more. In all three strategies the WAL count roughly doubled: the erasure itself is written to the WAL, most likely together with full-page images of the pages it changed, which still contain the data. The hardened finaliser removed the copies from the data files and the Redis files, but its table rewrites are also logged, so the WAL count in C2 was as high as in C1.
 
-\begin{table}[t]
-\caption{Occurrences of an erased customer's identifiers (median over 180 customers per strategy), before erasure and right after it. ``Before'' is the same for all strategies (C1: 16 in the WAL), except that under C2 the logs never held identifiers.}
-\label{tab:occ}
+\begin{figure}[t]
 \centering
-\begin{tabular}{|l|r|r|r|r|}
-\hline
-Location & Before & C0 & C1 & C2 \\
-\hline
-Primary tables & 14 & 18 & 0 & 0 \\
-Replica tables & 14 & 18 & 0 & 0 \\
-Redis cache & 4 & 4 & 0 & 0 \\
-Data files & 15 & 15 & 15 & 0 \\
-WAL + archive & 15 & 33 & 35 & 34 \\
-Redis persistence & 4 & 4 & 5 & 0 \\
-App logs & 4 & 5 & 5 & 0 \\
-Backups & 14 & 14 & 14 & 14 \\
-\hline
-\end{tabular}
-\end{table}
+\includegraphics[width=\columnwidth]{fig4_occurrences.pdf}
+\caption{Occurrences of an erased customer's identifiers per location (median over 180 customers per strategy), before erasure and right after it. ``Before'' is the same for all strategies, except that under the hardened strategy the logs never held identifiers.}
+\label{fig:occ}
+\end{figure}
 
 \begin{table}[t]
 \caption{Per erased customer, right after erasure}
@@ -200,7 +194,26 @@ Fig.~\ref{fig:pers} shows the share of erased customers found over the five minu
 \label{fig:pers}
 \end{figure*}
 
-How long the remaining copies would last on a real system depends on settings that we did not change. Redis cache entries expire after their time-to-live (one hour here), and backups last as long as the rotation keeps them (in practice often weeks). The PostgreSQL WAL archive and the Docker and application logs have no automatic deletion by default, and recycled WAL files keep their old content until they are overwritten. \textbf{H2 is supported}: under default settings only the cache TTL and backup rotation limit how long copies survive.
+How long the remaining copies would last on a real system depends on settings that we did not change. Redis cache entries expire after their time-to-live (one hour here), and backups last as long as the rotation keeps them (in practice often weeks). The PostgreSQL WAL archive and the Docker and application logs have no automatic deletion by default, and recycled WAL files keep their old content until they are overwritten. Table~\ref{tab:life} lists, for each location that still held copies, what limits their lifetime and how long that would take in our lab. For two locations we can estimate it from the growth we measured during the observation window. The application log grew by about 0.55\,KB/s at our traffic level; with the application's rotation (a 5\,MB file plus five rotated copies), the oldest copy would be deleted only after roughly 15 hours, and later under lighter traffic. The WAL directory and archive together grew by about 30\,MB per minute, mainly because \texttt{archive\_timeout} forces a new 16\,MB segment every minute, and none of it is ever deleted. \textbf{H2 is supported}: under default settings only the cache TTL and backup rotation limit how long copies survive, and both are measured in hours to weeks, not seconds.
+
+\begin{table}[t]
+\caption{What limits the lifetime of residual copies (lab settings and PostgreSQL/Redis defaults)}
+\label{tab:life}
+\centering
+\begin{tabular}{|l|p{3.2cm}|p{1.9cm}|}
+\hline
+Location & Copies removed when & In our lab \\
+\hline
+Redis cache & key TTL expires & 1 h \\
+Data files & rows overwritten after (auto)vacuum & not within 5 min \\
+WAL (\texttt{pg\_wal}) & segment recycled and overwritten & not within 5 min \\
+WAL archive & operator deletes it & never \\
+Redis AOF & file rewritten (size doubled, $\geq$64\,MB) & not within 5 min \\
+App logs & oldest rotated file deleted & ${\approx}$15 h (est.) \\
+Backups & dump rotated out & 4 dumps (180--300\,s) \\
+\hline
+\end{tabular}
+\end{table}
 
 \subsection{RQ3: Can verification be automated?}
 \textbf{Real erasures.} V1 reported every erased customer as gone in all three strategies, while V3 found copies of all of them (Table~\ref{tab:rq1}): a false-assurance rate of 100\%. V2 was correct for C0 and C1, because plain copies stayed in the logs and backups, but it reported every customer as erased in C2, where the remaining copies are only in the WAL and in compressed backups. For the 20 control customers per run, all verifiers correctly reported the data as present.
@@ -229,6 +242,15 @@ V3 full & 100\% (98--100) & 1.00 & 0 \\
 \label{fig:recall}
 \end{figure}
 
+\textbf{Dashboard.} The analysis loads all result tables into a small results database, and a Grafana dashboard shows them next to each other (Fig.~\ref{fig:grafana}). The same dashboard can be pointed at the output of a scan that runs after every erasure batch, so that an operator sees at once which locations still hold data and how this changes over time. This is the ``control what remains'' step of our topic: not a one-off measurement, but a check that can run continuously.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{fig5_grafana.png}
+\caption{Grafana dashboard of the results (RQ1 top, RQ2 middle for the location chosen at the top left, here the backups, RQ3 bottom).}
+\label{fig:grafana}
+\end{figure*}
+
 \textbf{Cost.} A full scan of all eight locations took 9\,s on a laptop. An erasure request took 4/7/9\,ms (median, C0/C1/C2), and the finaliser added about 0.2\,s per batch of 60.
 
 \section{Discussion}
@@ -236,7 +258,9 @@ V3 full & 100\% (98--100) & 1.00 & 0 \\
 
 \textbf{For database administrators.} Even complete application-level erasure leaves copies in physical storage (CWE-226, CWE-459 \cite{cwe}). A finaliser that rewrites the affected tables and the Redis files costs well under a second per batch and removes most of them. The WAL archive and existing backups are different: they can only be cleaned by rewriting them. Two options remain. One is to keep them no longer than the erasure deadline (one month under GDPR) and to re-apply all erasures after any restore \cite{politou2018backups}. The other is to encrypt each customer's data with a separate key and destroy the key on erasure \cite{scope2022purging,nist80088}, which we did not test.
 
-\textbf{For auditors.} An ``account not found'' response is not evidence of erasure: V1 gave false assurance for every customer. Verification has to read physical storage and decode the formats in which copies hide. A logical check missed every copy in the hardened setup, which is exactly the setup where a team believes it has done enough. Our verifier needs about 9\,s per scan, so it can run after every erasure batch, which fits the verification practices of the NIST SSDF \cite{nistssdf} and the GDPR's accountability principle.
+\textbf{Cost of the finaliser.} In our lab the finaliser took 0.14--0.19\,s, but this does not carry over to large tables. \texttt{VACUUM FULL} holds an exclusive lock on the table while it writes a new copy, so the shop cannot read or write that table in the meantime, and the time grows with the size of the table, not with the number of erased rows. In production the rewrite would have to run in a maintenance window, in batches, or with an online tool such as \texttt{pg\_repack}. The Redis rewrite runs in the background and does not block the cache.
+
+\textbf{For auditors.} An ``account not found'' response is not evidence of erasure: V1 gave false assurance for every customer. Verification has to read physical storage and decode the formats in which copies hide. A logical check missed every copy in the hardened setup, which is exactly the setup where a team believes it has done enough. Our verifier needs about 9\,s per scan, so it can run after every erasure batch, which fits the verification practices of the NIST SSDF \cite{nistssdf} and the GDPR's accountability principle. Such a verifier is itself sensitive, however: it needs read access to every volume, including backups and the WAL archive, and its input is a list of the identifiers that were supposed to be erased. It should therefore run with read-only mounts, as in our lab, store only counts and subject numbers in its output, and delete its input list after the scan.
 
 \textbf{Recommended configuration.} Table~\ref{tab:recs} collects the changes that reduce residual copies, one per location, and says which of them we measured.
 
@@ -265,17 +289,19 @@ Backups & Retention no longer than the erasure deadline; re-apply erasures after
 \textbf{Mapping to standards.} The residual copies we found correspond to CWE-459 (incomplete cleanup), CWE-226 (sensitive information not removed before reuse), CWE-532 (sensitive information in log files) and CWE-524 (sensitive information in a cache) \cite{cwe}. The changes in C1 and C2 follow the OWASP Logging Cheat Sheet (no personal data in logs) and the NIST SSDF practices on secure defaults and verification \cite{nistssdf}. The CIS PostgreSQL Benchmark recommends statement logging; if those logs record query parameters, the database server log becomes one more location that holds personal data. We left statement logging at PostgreSQL's default (off).
 
 \section{Threats to Validity}
-\textbf{Internal.} We observed five minutes with a shortened backup schedule, so slow processes such as log rotation and WAL file reuse were not measured; we discuss them from the default settings instead. The verifier only finds identifiers in the encodings it knows, so the true number of copies can only be higher. The planted copies in RQ3 were designed by us, so recall on other encodings may differ. We did not decode WAL records, so our explanation of why erasure adds WAL copies (full-page writes) is inferred from PostgreSQL's documented behaviour rather than measured.
+\textbf{Internal.} We observed five minutes with a shortened backup schedule, so slow processes such as log rotation and WAL file reuse were not measured; we discuss them from the default settings and from the growth rates we measured instead. Before the scan that precedes erasure we wait for the replica to catch up and force a checkpoint, so that the files show every customer's data. The scans after erasure do not force anything, because that would itself change what is on disk; they see the files as an operator would at that moment. Each run starts from empty volumes, so no copies carry over between runs, and the 20 control customers per run confirm that the verifier finds data that is really there. The verifier only finds identifiers in the encodings it knows, so the true number of copies can only be higher. The planted copies in RQ3 were designed by us, so recall on other encodings may differ. We did not decode WAL records, so our explanation of why erasure adds WAL copies (full-page writes) is inferred from PostgreSQL's documented behaviour rather than measured.
 
-\textbf{External.} We used one schema, a small data set (about 1,250 customers by the end of a run) and one stack. Larger tables change when autovacuum runs, and other databases (for example MySQL binary logs or MongoDB's oplog) and managed cloud services have other places where copies remain.
+\textbf{External.} We used one schema, a small data set (about 1,250 customers by the end of a run) and one stack. The schema was written by us, and the copies it makes (order snapshots, free text, an audit trigger) are typical but not taken from a specific real application; a real application may make more copies or fewer. Larger tables change when autovacuum runs, and other databases (for example MySQL binary logs or MongoDB's oplog) and managed cloud services have other places where copies remain.
 
-\textbf{Construct.} We count a copy when an e-mail address, phone number or IBAN is found. Names and addresses are not unique enough to count reliably and were not searched, so a customer may still be identifiable where we report no copy.
+\textbf{Construct.} We count a copy when an e-mail address, phone number or IBAN is found. Names and addresses are not unique enough to count reliably and were not searched, so a customer may still be identifiable where we report no copy. Conversely, one hit of an e-mail address in the WAL counts as a copy even if only part of the customer's record is there, so our counts say that data remains, not how much of it.
 
 \section{Ethics}
 All experiments ran on our own local containers with synthetic data only; no real personal data or third-party systems were involved. The verifier only reads storage that the operator already controls. The behaviours we report are documented properties of PostgreSQL, Redis and Docker, not vulnerabilities, so no disclosure was needed.
 
 \section{Conclusion}
 Processing an erasure request through the application does not erase personal data. In our lab, naive deletion left every erased customer in all eight locations, careful application-level erasure still left 5, and a hardened configuration still left the WAL and the backups. Only the cache lifetime and backup rotation limited how long copies survived. The application's own check confirmed erasure while copies remained, and a logical check failed exactly where the system had been hardened. Erasure therefore has to be designed across the whole data life cycle, and it has to be verified on physical storage. The lab, the verifier and all data can be reproduced with one command (\texttt{python lab.py all}).
+
+Three extensions would make the picture more complete: observing for days instead of minutes with a realistic backup schedule, so that WAL recycling and log rotation can be measured rather than estimated; adding other database systems, whose replication logs and storage engines keep data in different ways; and testing per-customer encryption keys, the only option we found that would also remove the copies in the WAL archive and old backups.
 
 \appendix[Replication]
 The replication package contains the lab, the verifier, the raw scans and the analysis code. It needs Docker and Python 3.12:
@@ -285,7 +311,7 @@ python lab.py all
 \end{verbatim}
 This runs the nine experiment runs and the three verifier-evaluation runs (about one hour on a laptop), writes all tables and figures to \texttt{results/}, and opens the Grafana dashboard at \texttt{http://localhost:3000}. Runs whose results already exist are skipped, so \texttt{python lab.py analyze} alone rebuilds every table and figure in this paper from the included raw scans in a few seconds. \texttt{python lab.py smoke} runs a small end-to-end test, and \texttt{python lab.py down} removes all containers and volumes.
 
-All random choices are seeded (seed 20261206 plus the repetition number), and all container images are pinned. The tables in this paper come from \texttt{results/tables/}: Table~\ref{tab:locations} from \texttt{locations.csv}, Table~\ref{tab:occ} from \texttt{rq1\_occurrences.csv}, Table~\ref{tab:rq1} from \texttt{rq1\_per\_subject.csv} and \texttt{rq3\_false\_assurance.csv}, and Table~\ref{tab:rq3} from \texttt{rq3\_verifiers.csv}; test statistics are in \texttt{summary.json} and \texttt{rq1\_pairwise.csv}.
+All random choices are seeded (seed 20261206 plus the repetition number), and all container images are pinned. Fig.~\ref{fig:occ} is drawn from \texttt{rq1\_occurrences.csv}, and Fig.~\ref{fig:grafana} is a screenshot of the dashboard started by \texttt{python lab.py grafana}. The tables in this paper come from \texttt{results/tables/}: Table~\ref{tab:locations} from \texttt{locations.csv}, Table~\ref{tab:rq1} from \texttt{rq1\_per\_subject.csv} and \texttt{rq3\_false\_assurance.csv}, and Table~\ref{tab:rq3} from \texttt{rq3\_verifiers.csv}; test statistics are in \texttt{summary.json} and \texttt{rq1\_pairwise.csv}.
 
 \section*{Acknowledgements}
 Claude (Anthropic) was used to help write the lab, verifier and analysis code and to draft parts of this paper. The authors reviewed the design, results and text.
