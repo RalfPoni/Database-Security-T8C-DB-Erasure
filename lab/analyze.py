@@ -268,6 +268,29 @@ def fig_recall(by_enc):
     return fig
 
 
+def fig_occurrences(occ):
+    """Occurrences per location before erasure (C1 run, same plan in all strategies) and right after it."""
+    series = [("Before erasure", occ[("C1_complete", "before")], "#8a8f98")]
+    series += [(CONDITIONS[c]["label"], occ[(c, "after")], COLORS[k]) for k, c in enumerate(CONDITIONS)]
+    y = np.arange(len(occ))[::-1]
+    h = 0.2
+    fig, ax = plt.subplots(figsize=(3.5, 4.4))
+    for k, (label, vals, color) in enumerate(series):
+        yy = y + (1.5 - k) * h
+        ax.barh(yy, vals, height=h * 0.9, color=color, label=label)
+        for yv, v in zip(yy, vals):
+            ax.text(v + 0.4, yv, f"{v:.0f}", va="center", fontsize=5.5, color=INK)
+    ax.set_yticks(y, occ.index, fontsize=7.5)
+    ax.set_xlabel("occurrences per customer (median)", fontsize=8)
+    ax.set_xlim(0, 40)
+    ax.legend(fontsize=6.5, frameon=False, ncol=2, loc="lower center", bbox_to_anchor=(0.4, 1.0))
+    _style(ax)
+    ax.grid(axis="y", visible=False)
+    ax.grid(axis="x", color=GRID, linewidth=0.6)
+    fig.tight_layout()
+    return fig
+
+
 def save(fig, name):
     for ext in ("png", "pdf"):
         fig.savefig(FIGURES / f"{name}.{ext}", dpi=200)
@@ -291,7 +314,8 @@ def main():
     fa.round(1).to_csv(TABLES / "rq3_false_assurance.csv", index=False)
     ev_summary.round(3).to_csv(TABLES / "rq3_verifiers.csv", index=False)
     by_enc.round(1).to_csv(TABLES / "rq3_by_encoding.csv", index=False)
-    occurrences(runs).to_csv(TABLES / "rq1_occurrences.csv")
+    occ = occurrences(runs)
+    occ.to_csv(TABLES / "rq1_occurrences.csv")
     location_sizes(runs).round(2).to_csv(TABLES / "locations.csv")
     scan_s = [s["duration_s"] for r in runs for s in r["scans"].values()]
     erase_ms = {CONDITIONS[r["cond"]]["label"]: [] for r in runs}
@@ -306,6 +330,7 @@ def main():
 
     save(fig_residuals(share), "fig1_residuals")
     save(fig_persistence(ts), "fig2_persistence")
+    save(fig_occurrences(occ), "fig4_occurrences")
     if not by_enc.empty:
         save(fig_recall(by_enc), "fig3_recall")
     print(share.round(1).to_string())
